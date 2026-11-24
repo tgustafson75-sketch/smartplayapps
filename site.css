@@ -409,3 +409,40 @@ footer a:hover,footer a:focus-visible{color:var(--cobalt-hi);border-color:var(--
   .tracks .card .try{margin-top:0}
   .card:has(> .shot) .concept{top:2px;left:2px;font-size:.42rem;letter-spacing:.06em;padding:1px 3px}
 }
+
+/* ---- 2026-11-24 cleanup: 5-item nav with a Company menu, Caddie download strip, compact home ---- */
+.navmore{position:relative;display:inline-block}
+.navmore summary{list-style:none;cursor:pointer;color:inherit}
+.navmore summary::-webkit-details-marker{display:none}
+.navmore summary::after{content:" \25BE";font-size:.8em}
+.navmore summary:hover,.navmore summary:focus-visible{color:var(--cobalt-hi)}
+.navmenu{position:absolute;right:0;top:calc(100% + .7rem);z-index:80;min-width:13rem;display:flex;flex-direction:column;
+  background:#0E1430;border:1px solid rgba(209,213,219,.16);border-radius:12px;padding:.45rem;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.navmenu a{padding:.55rem .75rem;border-radius:8px;white-space:nowrap}
+.navmenu a:hover,.navmenu a:focus-visible{background:rgba(37,99,255,.14);color:var(--cobalt-hi)}
+.navmenu small{opacity:.6;font-size:.72em;margin-left:.3rem}
+.caddie-strip{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin-top:1.4rem;padding:.8rem 1rem;max-width:40rem;
+  border:1px solid rgba(79,180,119,.35);border-radius:14px;background:linear-gradient(90deg,rgba(29,107,63,.22),rgba(16,42,26,.08))}
+.caddie-strip img{border-radius:50%;flex:none}
+.caddie-strip .cs-copy{flex:1 1 14rem;font-size:.95rem;line-height:1.4}
+.caddie-strip .cs-copy span{opacity:.75}
+.caddie-strip .cs-btn{background:#4FB477;border-color:#4FB477;color:#07180E;white-space:nowrap}
+.caddie-strip .cs-btn:hover{background:#66C98C}
+.caddie-strip .cs-qr{border-radius:8px}
+.try-row{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;margin-top:1.6rem;padding:1rem 1.2rem;
+  border:1px solid rgba(209,213,219,.12);border-radius:12px}
+.try-row .tr-label{font-weight:600}
+.band3{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.band3 h3{margin:.4rem 0 .5rem}
+.band3 p{margin:0 0 .8rem}
+@media(max-width:900px){.band3{grid-template-columns:1fr;gap:1.6rem}}
+@media(max-width:720px){.caddie-strip .cs-qr{display:none}}
+details.fold{margin-top:.2rem}
+details.fold>summary{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;list-style:none;font-weight:600;
+  color:var(--cobalt-hi);padding:.55rem 1rem;border:1px solid rgba(37,99,255,.45);border-radius:999px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"+";font-size:1.1em}
+details.fold[open]>summary::after{content:"\2013"}
+details.fold[open]>summary{margin-bottom:1.2rem}
+details.fold>summary:hover,details.fold>summary:focus-visible{background:rgba(37,99,255,.12)}
+@media(min-width:760px){#submit .steps>li:last-child:nth-child(odd){grid-column:1/-1}}
