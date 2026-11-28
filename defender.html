@@ -26,20 +26,30 @@
 <meta name="twitter:url" content="https://www.smartplayapps.com/defender">
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Defender – SmartPlay CyberSecurity",
-  "applicationCategory": "SecurityApplication",
-  "operatingSystem": "Chrome",
-  "url": "https://www.smartplayapps.com/defender",
-  "downloadUrl": "https://chromewebstore.google.com/detail/kdphkpddnmkjhoigkcmihbkfigfaggle",
-  "image": "https://www.smartplayapps.com/media/v/defender-30s.jpg",
-  "description": "An independent guard for the AI agents in your browser. Honest about what it can and cannot stop.",
-  "publisher": {
-    "@type": "Organization",
-    "name": "SmartPlay AI",
-    "url": "https://www.smartplayapps.com"
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Defender – SmartPlay CyberSecurity",
+   "applicationCategory": "SecurityApplication",
+   "operatingSystem": "Chrome",
+   "url": "https://www.smartplayapps.com/defender",
+   "downloadUrl": "https://chromewebstore.google.com/detail/kdphkpddnmkjhoigkcmihbkfigfaggle",
+   "image": "https://www.smartplayapps.com/media/v/defender-30s.jpg",
+   "description": "An independent guard for the AI agents in your browser. Honest about what it can and cannot stop.",
+   "publisher": {
+    "@id": "https://www.smartplayapps.com/#org"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://www.smartplayapps.com/#org",
+   "name": "SmartPlay AI LLC",
+   "alternateName": "SmartPlay AI",
+   "url": "https://www.smartplayapps.com/",
+   "logo": "https://www.smartplayapps.com/img/card/logo-smartplay-ai.png"
   }
+ ]
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

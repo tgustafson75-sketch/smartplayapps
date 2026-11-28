@@ -5,7 +5,8 @@
 // before any JavaScript runs:
 //   200 status · title 30-60 chars · meta description 120-170 chars · exactly one <h1>
 //   canonical link · og:image · at least one JSON-LD block that parses · no <img> without
-//   non-empty alt · at least 250 words of visible text.
+//   non-empty alt · at least 250 words of visible text · the SmartPlay AI LLC Organization
+//   (@id https://www.smartplayapps.com/#org) in the JSON-LD · a title ending "| SmartPlay AI".
 //
 // Usage:
 //   node scripts/seo-check.mjs                       # live domains
@@ -30,6 +31,17 @@ export const DOMAINS = [
 ];
 
 const MIN_WORDS = 250;
+export const ORG_ID = 'https://www.smartplayapps.com/#org';
+export const ORG_NAME = 'SmartPlay AI LLC';
+
+// True when any node in the parsed JSON-LD is the SmartPlay AI LLC Organization.
+export function hasOrg(o) {
+  if (Array.isArray(o)) return o.some(hasOrg);
+  if (!o || typeof o !== 'object') return false;
+  const t = [].concat(o['@type'] || []);
+  if (t.includes('Organization') && o['@id'] === ORG_ID && o.name === ORG_NAME) return true;
+  return Object.values(o).some(hasOrg);
+}
 
 export function decode(s) {
   return s
@@ -87,6 +99,7 @@ export function checkHtml(html, status = 200) {
   const t = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
   const title = t ? decode(t[1]).replace(/\s+/g, ' ').trim() : '';
   checks.title = { ok: title.length >= 30 && title.length <= 60, got: title.length };
+  checks.brand = { ok: title.endsWith('| SmartPlay AI'), got: title.endsWith('| SmartPlay AI') ? 'ok' : 'none' };
 
   const desc = decode(metaContent(html, 'name', 'description') || '').trim();
   checks.description = { ok: desc.length >= 120 && desc.length <= 170, got: desc.length };
@@ -102,15 +115,17 @@ export function checkHtml(html, status = 200) {
 
   let ld = 0;
   let ldBad = 0;
+  let org = false;
   for (const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
-      JSON.parse(m[1]);
+      if (hasOrg(JSON.parse(m[1]))) org = true;
       ld++;
     } catch {
       ldBad++;
     }
   }
   checks.jsonLd = { ok: ld >= 1 && ldBad === 0, got: ldBad ? `${ld} ok/${ldBad} bad` : ld };
+  checks.org = { ok: org, got: org ? 'ok' : 'none' };
 
   const imgs = html.match(/<img\b[^>]*>/gi) || [];
   const noAlt = imgs.filter((i) => !(attr(i, 'alt') || '').trim()).length;
@@ -188,8 +203,8 @@ async function main() {
     void prodOrigin;
   }
 
-  const cols = ['status', 'title', 'description', 'h1', 'canonical', 'ogImage', 'jsonLd', 'imgAlt', 'words'];
-  const short = { status: 'HTTP', title: 'title', description: 'desc', h1: 'h1', canonical: 'canon', ogImage: 'ogimg', jsonLd: 'ld', imgAlt: 'noalt', words: 'words' };
+  const cols = ['status', 'title', 'brand', 'description', 'h1', 'canonical', 'ogImage', 'jsonLd', 'org', 'imgAlt', 'words'];
+  const short = { status: 'HTTP', title: 'title', brand: 'brand', description: 'desc', h1: 'h1', canonical: 'canon', ogImage: 'ogimg', jsonLd: 'ld', org: 'org', imgAlt: 'noalt', words: 'words' };
   const w = Math.min(60, Math.max(...rows.map((r) => r.url.length), 10));
   const line = (cells) => cells.map((c, i) => (i === 0 ? String(c).padEnd(w) : String(c).padStart(7))).join(' ');
   console.log(line(['URL', ...cols.map((c) => short[c]), 'result']));

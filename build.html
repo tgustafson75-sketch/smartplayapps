@@ -24,26 +24,35 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "Service",
- "name": "Custom apps and AI built with you",
- "serviceType": "Custom software and AI development",
- "provider": {
-  "@type": "Organization",
-  "@id": "https://www.smartplayapps.com/#org",
-  "name": "SmartPlay AI LLC",
-  "url": "https://www.smartplayapps.com/"
- },
- "areaServed": "US",
- "url": "https://www.smartplayapps.com/build",
- "offers": {
-  "@type": "Offer",
-  "priceSpecification": {
-   "@type": "UnitPriceSpecification",
-   "price": "150",
-   "priceCurrency": "USD",
-   "unitText": "HOUR"
+ "@graph": [
+  {
+   "@type": "Service",
+   "name": "Custom apps and AI built with you",
+   "serviceType": "Custom software and AI development",
+   "provider": {
+    "@id": "https://www.smartplayapps.com/#org"
+   },
+   "areaServed": "US",
+   "url": "https://www.smartplayapps.com/build",
+   "offers": {
+    "@type": "Offer",
+    "priceSpecification": {
+     "@type": "UnitPriceSpecification",
+     "price": "150",
+     "priceCurrency": "USD",
+     "unitText": "HOUR"
+    }
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://www.smartplayapps.com/#org",
+   "name": "SmartPlay AI LLC",
+   "alternateName": "SmartPlay AI",
+   "url": "https://www.smartplayapps.com/",
+   "logo": "https://www.smartplayapps.com/img/card/logo-smartplay-ai.png"
   }
- }
+ ]
 }
 </script>
 <link rel="stylesheet" href="/site.css">

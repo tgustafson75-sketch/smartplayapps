@@ -94,7 +94,51 @@ figcaption{color:var(--silver-dim);font-size:.86rem}
 footer{border-top:1px solid var(--rule-soft);padding-block:2.4rem;color:var(--silver-dim);font-size:.86rem}
 footer a{color:var(--silver);text-decoration:none;border-bottom:1px solid var(--rule)}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SmartPump","applicationCategory":"HealthApplication","operatingSystem":"Android","description":"A strength coach on your phone. Free forever, no ads.","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","name":"Free"},{"@type":"Offer","price":"3.99","priceCurrency":"USD","name":"Pro, monthly"},{"@type":"Offer","price":"29.99","priceCurrency":"USD","name":"Pro, yearly"}],"publisher":{"@type":"Organization","name":"SmartPlay AI","url":"https://www.smartplayapps.com"}}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "SmartPump",
+   "applicationCategory": "HealthApplication",
+   "operatingSystem": "Android",
+   "description": "A strength coach on your phone. Free forever, no ads.",
+   "offers": [
+    {
+     "@type": "Offer",
+     "price": "0",
+     "priceCurrency": "USD",
+     "name": "Free"
+    },
+    {
+     "@type": "Offer",
+     "price": "3.99",
+     "priceCurrency": "USD",
+     "name": "Pro, monthly"
+    },
+    {
+     "@type": "Offer",
+     "price": "29.99",
+     "priceCurrency": "USD",
+     "name": "Pro, yearly"
+    }
+   ],
+   "publisher": {
+    "@id": "https://www.smartplayapps.com/#org"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://www.smartplayapps.com/#org",
+   "name": "SmartPlay AI LLC",
+   "alternateName": "SmartPlay AI",
+   "url": "https://www.smartplayapps.com/",
+   "logo": "https://www.smartplayapps.com/img/card/logo-smartplay-ai.png"
+  }
+ ]
+}
+</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="spg" x1="14" y1="10" x2="50" y2="56" gradientUnits="userSpaceOnUse">
