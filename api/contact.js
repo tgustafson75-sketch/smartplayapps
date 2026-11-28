@@ -6,7 +6,7 @@ const { takeSlot } = require('../lib/rate-slot.js');
 
 const TOPICS = ['Beta access', 'Build with us', 'Veteran seat', 'Bring a class', 'Investors', 'Store waitlist', 'Other'];
 // /build form extras, folded into the message so the table needs no new columns.
-const SERVICES = ['Custom app', 'AI in our workflow', 'Consulting', 'Implementation & support', 'Not sure yet'];
+const SERVICES = ['Custom app', 'Website', 'SEO & structured data', 'Brand creation', 'Business workflow & dashboards', 'Outreach & lead follow-up', 'AI consulting', 'AI in our workflow', 'Consulting', 'Implementation & support', 'Not sure yet'];
 const DEALS = ['Client owns the IP', 'Shared IP', 'Flat fee', 'Not sure yet'];
 const PRODUCTS = ['SmartBay AI', 'SmartManage', 'SmartPump', 'SmartMotion', 'Gridiron Life', 'Mayor of the Lake', 'Save the AMX', 'Defender', 'SmartPlay Studio', 'Rondo', 'PlaySmart'];
 
