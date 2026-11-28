@@ -464,3 +464,35 @@ details.fold>summary:hover,details.fold>summary:focus-visible{background:rgba(37
 .eco.compact p{font-size:.85rem;line-height:1.45}
 .eco.compact .try{margin-top:.15rem;padding-top:0;font-size:.84rem}
 .hero-mark svg{width:min(220px,50vw)}
+
+/* FAQ (service pages, 2026-11-27): each question is one tap-to-open row, so answers don't fill the page. */
+.two:has(> div > details.faq){gap:0 2rem;align-items:start}
+details.faq{border-bottom:1px solid var(--rule-soft)}
+details.faq > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:.85rem 0;font-family:Sora,Inter,sans-serif;font-weight:600;font-size:.95rem;color:var(--off);min-height:44px}
+details.faq > summary::-webkit-details-marker{display:none}
+details.faq > summary::after{content:"+";color:var(--cobalt-hi);font-size:1.2rem;flex:none}
+details.faq[open] > summary::after{content:"\2013"}
+details.faq > summary:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+details.faq > p{color:var(--silver-dim);margin:0 0 1rem;font-size:.92rem}
+
+/* Phones (<=640px), 2026-11-27: service cards show name, tagline and link only; text cards and steps compact. */
+@media(max-width:640px){
+  section#services .eco .card:not(:has(> .shot)) > p{display:none}
+  .eco .card:not(:has(> .shot)){padding:.85rem 1rem;gap:.3rem}
+  .eco .card:not(:has(> .shot)) p{font-size:.85rem;line-height:1.45}
+  main:has(> .hero.svc) .eco .card:not(:has(> .shot)) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .eco .card:not(:has(> .shot)) .try{margin-top:.15rem;font-size:.84rem}
+  .eco .card .card-head .sub{white-space:normal}
+  .steps{gap:.5rem}
+  .steps li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:.75rem;padding:.8rem .9rem}
+  .steps li::before{grid-row:1/span 2;margin:0;width:26px;height:26px;font-size:.85rem}
+  .steps b{margin:0;font-size:.95rem}
+  .steps span{font-size:.85rem;line-height:1.45}
+  .build-list{font-size:.9rem!important;gap:.3rem}
+  .two{gap:1.4rem}
+  .hero.svc .buttons,main:has(> .hero.svc) #start .buttons{gap:.5rem}
+  .hero.svc .buttons .btn,main:has(> .hero.svc) #start .btn{padding:.6rem 1rem;font-size:.88rem}
+  details.faq > summary{font-size:.9rem;padding:.7rem 0}
+  #about .yt{margin-top:.4rem}
+}
