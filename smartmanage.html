@@ -6,6 +6,10 @@
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/js/selfheal.js"></script>
+<script defer src="/js/flags.js"></script>
+<script src="/js/site-assistant.js" defer data-site="smartplayapps"></script>
+<link rel="stylesheet" href="/spai.css">
+<template data-spai-live data-spai-top><div class="spai-switch"><nav aria-label="SmartPlay AI sites"><a href="https://smartplayai.com">Build it yourself</a><span aria-hidden="true" style="color:#5A6482;align-self:center">|</span><a href="/" aria-current="page">Want it built for you?</a></nav></div></template>
 <meta name="description" content="SmartManage is a work and life assistant with Roger, a chief of staff you can talk to: tasks sorted by what matters, your calendar, bills and email drafts in your voice.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0A0F1F">
@@ -104,20 +108,6 @@ footer a{color:var(--silver);text-decoration:none;border-bottom:1px solid var(--
    "applicationCategory": "BusinessApplication",
    "operatingSystem": "Web",
    "description": "A work and life assistant with Roger, a chief of staff you can talk to.",
-   "offers": [
-    {
-     "@type": "Offer",
-     "price": "3.99",
-     "priceCurrency": "USD",
-     "name": "Monthly"
-    },
-    {
-     "@type": "Offer",
-     "price": "39.99",
-     "priceCurrency": "USD",
-     "name": "First year"
-    }
-   ],
    "publisher": {
     "@id": "https://www.smartplayapps.com/#org"
    }
@@ -148,13 +138,10 @@ footer a{color:var(--silver);text-decoration:none;border-bottom:1px solid var(--
       <circle cx="46" cy="18" r="4.6" fill="#0A0F1F" stroke="url(#spg)" stroke-width="3.2"/>
       <circle cx="18" cy="50" r="4.6" fill="#0A0F1F" stroke="url(#spg)" stroke-width="3.2"/>
     </svg>
-    <span class="wordmark">SMARTPLAY <b>AI</b></span>
+    <span class="wordmark">SMARTPLAY <b>AI</b>™</span>
   </a>
-  <nav class="nav">
-    <a class="home" href="/#products">All products</a>
-    <a class="home" href="/store">Store</a>
-    <a href="/services">Services</a>
-    <a class="nav-vet" href="/veterans">Veterans</a>
+  <nav class="nav spai-nav" aria-label="Main">
+    <a href="/products">Products</a><a href="/services">Services</a><a href="/store">Store</a><a href="/veterans">Veterans</a><a href="/media">Media</a><a href="/investors">Investors</a><a href="/learn" data-spai-hide-when-live>Learn</a><a href="/build" data-spai-hide-when-live><span class="long">Build with us</span><span class="short">Build</span></a><a href="/contact">Contact</a>
     <a class="btn primary" href="/contact?product=SmartManage">Request beta</a>
   </nav>
 </div>
@@ -242,7 +229,7 @@ footer a{color:var(--silver);text-decoration:none;border-bottom:1px solid var(--
       </div>
       <div class="panel" style="max-width:560px">
         <div class="col-title now">SmartManage</div>
-        <div class="price">$3.99 <small>/ month &middot; or $39.99 for your first year</small></div>
+        <div class="price">One plan <small>monthly or yearly</small></div>
         <ul class="ledger">
           <li><span><b>Roger,</b> by voice or text.</span></li>
           <li><span><b>Tasks, planner, people, bills and budget.</b></span></li>
@@ -263,8 +250,20 @@ footer a{color:var(--silver);text-decoration:none;border-bottom:1px solid var(--
 </main>
 
 <footer>
+  <section class="spai-contact" aria-label="Contact us">
+    <p class="spai-contact-lead"><b>Talk to us.</b> Your first consult is free.</p>
+    <div class="spai-contact-actions">
+      <button type="button" data-aiva-open hidden>Chat with Aiva™</button>
+      <a class="spai-primary" href="/book" target="_blank" rel="noopener">Book a free call</a>
+      <a href="tel:+19512308286">Call (951) 230-8286</a>
+      <a href="mailto:tim@smartplayapps.com">Email tim@smartplayapps.com</a>
+      <a href="https://m.me/smartplayapps" target="_blank" rel="noopener">Messenger</a>
+      <template data-text-intake><a href="sms:+19512308286?&amp;body=Hi%2C%20I%27d%20like%20to%20talk%20about%20a%20project.">Text us</a></template>
+    </div>
+    <p class="spai-brand"><svg viewBox="0 0 190 100" width="24" height="13" role="img" aria-label="United States flag" style="flex:none;border-radius:2px"><rect width="190" height="100" fill="#FFFFFF"/><rect y="0.0" width="190" height="7.7" fill="#B22234"/><rect y="15.4" width="190" height="7.7" fill="#B22234"/><rect y="30.8" width="190" height="7.7" fill="#B22234"/><rect y="46.2" width="190" height="7.7" fill="#B22234"/><rect y="61.5" width="190" height="7.7" fill="#B22234"/><rect y="76.9" width="190" height="7.7" fill="#B22234"/><rect y="92.3" width="190" height="7.7" fill="#B22234"/><rect width="76" height="53.8" fill="#3C3B6E"/><circle cx="6.3" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="48.6" r="2" fill="#FFFFFF"/></svg>SmartPlay AI™ · Veteran Owned and Developed</p>
+  </section>
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:center">
-    <div><span class="wordmark" style="font-size:.9rem">SMARTPLAY <b>AI</b> LLC</span><p style="margin-top:.7rem"><span class="vet"><svg viewBox="0 0 190 100" width="24" height="13" role="img" aria-label="United States flag" style="flex:none;border-radius:2px"><rect width="190" height="100" fill="#FFFFFF"/><rect y="0.0" width="190" height="7.7" fill="#B22234"/><rect y="15.4" width="190" height="7.7" fill="#B22234"/><rect y="30.8" width="190" height="7.7" fill="#B22234"/><rect y="46.2" width="190" height="7.7" fill="#B22234"/><rect y="61.5" width="190" height="7.7" fill="#B22234"/><rect y="76.9" width="190" height="7.7" fill="#B22234"/><rect y="92.3" width="190" height="7.7" fill="#B22234"/><rect width="76" height="53.8" fill="#3C3B6E"/><circle cx="6.3" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="5.4" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="10.8" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="16.2" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="21.6" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="27.0" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="32.4" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="37.8" r="2" fill="#FFFFFF"/><circle cx="12.6" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="25.2" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="37.8" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="50.4" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="63.0" cy="43.2" r="2" fill="#FFFFFF"/><circle cx="6.3" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="18.9" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="31.5" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="44.1" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="56.7" cy="48.6" r="2" fill="#FFFFFF"/><circle cx="69.3" cy="48.6" r="2" fill="#FFFFFF"/></svg>Veteran Owned and Developed</span></p></div>
+    <div><span class="wordmark" style="font-size:.9rem">SMARTPLAY <b>AI</b>™ LLC</span></div>
     <div><a href="/">smartplayapps.com</a> &middot; <a href="/services">Services</a> &middot; <a href="/downloads/SmartPlay-AI-Capability-Statement.pdf">Capability Statement (PDF)</a> &middot; <a href="/#products">All products</a> &middot; <a href="/store">Store</a> &middot; <a href="#" data-report-problem>Report a problem</a></div>
   </div>
 </footer>

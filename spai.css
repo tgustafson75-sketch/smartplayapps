@@ -1,0 +1,53 @@
+/* SmartPlay AI ecosystem split: the parts every smartplayapps page shares (contact block, footer brand
+   line, flag-gated switcher bar, Defender Pro offer). Self-contained colors, so it reads the same on
+   pages that use site.css and on pages with their own inline styles (veterans, media, card). */
+
+/* ── switcher bar (only rendered when SMARTPLAYAI_LIVE is on; see js/flags.js) ── */
+.spai-switch{background:#060A16;border-bottom:1px solid #1E254A;font:500 .82rem/1.2 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.spai-switch nav{max-width:1180px;margin:0 auto;padding:.45rem clamp(1rem,5vw,2.5rem);display:flex;justify-content:center;gap:.35rem;flex-wrap:wrap}
+.spai-switch a{display:inline-flex;align-items:center;min-height:36px;padding:.35rem .9rem;border-radius:100px;color:#D1D5DB;text-decoration:none;border:1px solid transparent}
+.spai-switch a:hover,.spai-switch a:focus-visible{color:#FAFAFC;border-color:#2563FF}
+.spai-switch a[aria-current="page"]{background:#2563FF;color:#fff}
+
+/* ── contact block (footer of every page, and /contact) ── */
+.spai-contact{max-width:1180px;margin:0 auto 1.6rem;padding:1.2rem clamp(1rem,4vw,1.6rem);background:#0D1327;border:1px solid #1E254A;border-radius:14px;color:#D1D5DB;font:400 .92rem/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
+.spai-contact-lead{margin:0 0 .8rem;color:#FAFAFC;font-size:1rem}
+.spai-contact-lead b{font-family:Sora,Inter,system-ui,sans-serif;font-weight:600}
+.spai-contact-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.spai-contact-actions a,.spai-contact-actions button{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1rem;border-radius:100px;border:1px solid #2A3360;background:transparent;color:#FAFAFC;font:inherit;font-weight:500;text-decoration:none;cursor:pointer}
+.spai-contact-actions a:hover,.spai-contact-actions a:focus-visible,.spai-contact-actions button:hover,.spai-contact-actions button:focus-visible{border-color:#6B93FF;color:#fff}
+.spai-contact-actions .spai-primary{background:#2563FF;border-color:#2563FF;color:#fff}
+.spai-contact-actions .spai-primary:hover{background:#1D53E0}
+.spai-contact [hidden]{display:none!important}
+.spai-brand{display:inline-flex;align-items:center;gap:.5rem;margin:1rem 0 0;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#D1D5DB}
+.spai-brand svg{flex:none}
+@media(max-width:600px){.spai-contact-actions{flex-direction:column}.spai-contact-actions a,.spai-contact-actions button{justify-content:center;text-align:center}}
+
+/* Contact sits in the nav for phones, where the masthead's Contact button is hidden (site.css, <=440px). */
+.nav .nav-contact{display:none}
+@media(max-width:440px){.nav .nav-contact{display:inline}}
+
+/* ── Defender Pro offer (home, /store) ── */
+.spai-pro{display:grid;grid-template-columns:1fr auto;gap:1rem 2rem;align-items:center;padding:1.4rem clamp(1rem,4vw,1.8rem);background:#0D1327;border:1px solid #1E254A;border-radius:14px}
+.spai-pro h3{font-family:Sora,Inter,system-ui,sans-serif;font-weight:600;font-size:1.2rem;margin:0;color:#FAFAFC}
+.spai-pro .price{margin:.35rem 0 0;color:#FAFAFC;font-size:1.02rem}
+.spai-pro p{margin:.35rem 0 0;color:#D1D5DB}
+.spai-pro .spai-pro-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+@media(max-width:700px){.spai-pro{grid-template-columns:1fr}}
+
+/* ── "Build it yourself" band (home, flag-gated) ── */
+.spai-band{border-top:1px solid #161C39;border-bottom:1px solid #161C39;background:#0D1327}
+.spai-band .spai-band-in{max-width:1180px;margin:0 auto;padding:1.6rem clamp(1rem,5vw,2.5rem);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between}
+.spai-band h2{font-family:Sora,Inter,system-ui,sans-serif;font-weight:600;font-size:clamp(1.15rem,2.4vw,1.45rem);margin:0;color:#FAFAFC}
+.spai-band p{margin:.3rem 0 0;color:#D1D5DB}
+
+/* ── small nav for pages without a masthead (card, media access) ── */
+.spai-mini-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .9rem;padding:.6rem 1rem;font:500 .8rem/1.4 Inter,system-ui,sans-serif}
+.spai-mini-nav a{color:#D1D5DB;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.spai-mini-nav a:hover,.spai-mini-nav a:focus-visible{color:#6B93FF}
+
+/* Standard nav (Products · Services · Store · Veterans · Media · Investors · Contact): wraps instead of
+   running off-screen on tablets and phones, whatever page stylesheet it sits in. */
+.spai-nav{flex-wrap:wrap}
+@media(max-width:1023px){.spai-nav{justify-content:flex-end;row-gap:.25rem;column-gap:.85rem!important;white-space:normal;min-width:0}}
+@media(max-width:600px){.spai-nav{font-size:.8rem}}

@@ -42,7 +42,7 @@ test('no page makes an unproven SmartBay claim', () => {
 
 test('every SmartBay AI card uses the same label', () => {
   const labels = new Map();
-  const re = /<h3[^>]*>SmartBay AI<\/h3>[\s\S]{0,200}?<span class="(?:chip|tag)[^"]*">([^<]+)<\/span>|<span class="(?:chip|tag)[^"]*">([^<]+)<\/span><h3[^>]*>SmartBay AI<\/h3>/g;
+  const re = /<h3[^>]*>SmartBay AI™?<\/h3>[\s\S]{0,200}?<span class="(?:chip|tag)[^"]*">([^<]+)<\/span>|<span class="(?:chip|tag)[^"]*">([^<]+)<\/span><h3[^>]*>SmartBay AI™?<\/h3>/g;
   for (const p of pages()) {
     for (const m of readFileSync(p, 'utf8').matchAll(re)) {
       const label = (m[1] || m[2]).trim();

@@ -1,6 +1,8 @@
 // POST /api/contact: the one request form (beta access, custom builds, classes, investors, other).
 // Saves to Supabase (SmartPlay Academy project, table site_requests) with the server key; the owner reads
 // them in the Build Engine owner view. Guards: honeypot field, size limits, 5 requests per IP per hour.
+// Every saved request is also copied into public.site_leads (source 'form', site 'smartplayapps'), the lead
+// table shared with smartplayai.com. That copy is best effort: a site_leads failure is logged, never shown.
 const crypto = require('crypto');
 const { takeSlot } = require('../lib/rate-slot.js');
 
@@ -36,7 +38,33 @@ function send(res, status, message) {
 
 const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
-module.exports = async function contact(req, res) {
+// The path of the page the form was sent from (Referer), or null. Path only: never the query or another site.
+function refererPath(req) {
+  try {
+    const u = new URL(String(req.headers.referer || req.headers.referrer || ''));
+    return u.pathname.slice(0, 200) || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Copy a saved request into public.site_leads. Never throws: a failure is logged and the form still succeeds. */
+async function saveLead(url, headers, lead) {
+  try {
+    const r = await fetch(`${url}/rest/v1/site_leads`, {
+      method: 'POST',
+      headers: { ...headers, Prefer: 'return=minimal' },
+      body: JSON.stringify(lead),
+    });
+    if (!r.ok) console.error('[contact] site_leads insert', r.status);
+    return r.ok;
+  } catch (e) {
+    console.error('[contact] site_leads insert', e && e.message);
+    return false;
+  }
+}
+
+async function contact(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -80,6 +108,7 @@ module.exports = async function contact(req, res) {
       body: JSON.stringify({ topic, product, name, email, message: message || null, ip_hash: ipHash }),
     });
     if (!ins.ok) throw new Error(`insert ${ins.status}`);
+    await saveLead(url, headers, { source: 'form', site: 'smartplayapps', name, email, message: message || null, page: refererPath(req), ip_hash: ipHash });
     // Email Tim (dormant until POSTMARK_SERVER_TOKEN is set). Never fails the request: it's already saved.
     if (process.env.POSTMARK_SERVER_TOKEN) {
       const subject = `smartplayapps.com: ${topic}${product ? `: ${product}` : ''} from ${name}`;
@@ -94,4 +123,8 @@ module.exports = async function contact(req, res) {
     console.error('[contact]', e && e.message);
     return send(res, 503, 'That did not send. Please try again in a minute.');
   }
-};
+}
+
+module.exports = contact;
+module.exports.refererPath = refererPath;
+module.exports.saveLead = saveLead;
