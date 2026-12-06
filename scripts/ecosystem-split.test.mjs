@@ -199,9 +199,18 @@ test('no ™ in <title> or URLs', () => {
   }
 });
 
-test('no platform prices: the only price is Defender Pro at $4.99', () => {
+// No platform or build prices. Allowed: Defender Pro's $4.99 everywhere, and each app's own published plan
+// price on that app's page (and Caddie's on /investors). Any other dollar figure fails.
+const APP_PLAN_PRICES = {
+  'smartmanage.html': ['$3.99', '$39.99'],
+  'smartpump.html': ['$0', '$3.99', '$29.99'],
+  'studio.html': ['$6.99'],
+  'investors.html': ['$9.99', '$79'],
+};
+test('no platform prices: only Defender Pro ($4.99) and each app page\'s own plan price', () => {
   for (const { name, html } of PAGES) {
-    for (const m of allCopy(html).matchAll(/\$\s?\d[\d,]*(\.\d+)?/g)) assert.equal(m[0], '$4.99', `${name}: price ${m[0]}`);
+    const allowed = new Set(['$4.99', ...(APP_PLAN_PRICES[name] || [])]);
+    for (const m of allCopy(html).matchAll(/\$\s?\d[\d,]*(\.\d+)?/g)) assert.ok(allowed.has(m[0]), `${name}: price ${m[0]}`);
   }
 });
 
