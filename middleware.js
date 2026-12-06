@@ -2,12 +2,30 @@
 // 1. /private-media/* (the source folder for private files) is never served directly.
 // 2. /media/private and everything under it needs a valid signed cookie, or it goes to /media/access.
 // 3. A page address typed or autocorrected with capitals (/Veterans) goes to its lowercase page (/veterans).
+// 4. SmartPlay AI ecosystem split flags (Vercel env, only the exact string "true" is on; missing = off):
+//    SMARTPLAYAI_LIVE=true  -> /learn 301s to https://smartplayai.com/learn (false: /learn serves as today).
+// 5. Any *.vercel.app host gets X-Robots-Tag: noindex on what this middleware answers (vercel.json sets the
+//    same header for every other path on those hosts).
 // The cookie check here mirrors lib/media-auth.js (HMAC-SHA256 over "media-access:<exp>").
 
 export const config = {
   // '/:page(...)' = any path with a capital letter and no dot (pages only; files like the .pdf deck keep their case)
-  matcher: ['/:page([^.]*[A-Z][^.]*)', '/', '/investors', '/contact', '/robots.txt', '/sitemap.xml', '/private-media/:path*', '/media/private', '/media/private/:path*'],
+  matcher: ['/:page([^.]*[A-Z][^.]*)', '/', '/investors', '/contact', '/robots.txt', '/sitemap.xml', '/private-media/:path*', '/media/private', '/media/private/:path*', '/learn', '/learn.html'],
 };
+
+export const SMARTPLAYAI_LEARN = 'https://smartplayai.com/learn';
+export const NOINDEX = 'noindex, nofollow';
+
+/** Only the exact string "true" (any case, trimmed) turns a flag on; missing or anything else is off. */
+export const flagOn = (v) => String(v == null ? '' : v).trim().toLowerCase() === 'true';
+
+export function readFlags(env = (typeof process !== 'undefined' && process.env) || {}) {
+  return { smartplayaiLive: flagOn(env.SMARTPLAYAI_LIVE) };
+}
+
+/** True for preview and project hosts (*.vercel.app), which must never be indexed. */
+export const isVercelAppHost = (hostname) => /(^|\.)vercel\.app$/i.test(String(hostname || ''));
+
 
 export const SMASHLAB_HOST = /^(www\.)?playsmashlab\.com$/;
 // What playsmashlab.com serves at each of its public paths.
@@ -64,33 +82,51 @@ async function validCookie(header, secret) {
   return diff === 0;
 }
 
+
 export default async function middleware(request) {
   const url = new URL(request.url);
+  const robots = isVercelAppHost(url.hostname) ? { 'X-Robots-Tag': NOINDEX } : {};
+  // Continue to the page; on *.vercel.app hosts, with the noindex header added.
+  const pass = () => (robots['X-Robots-Tag'] ? new Response(null, { headers: { 'x-middleware-next': '1', ...robots } }) : undefined);
 
   const lower = lowercaseRedirect(url.pathname);
   if (lower) {
-    return new Response(null, { status: 308, headers: { Location: new URL(lower + url.search, request.url).toString() } });
+    return new Response(null, { status: 308, headers: { ...robots, Location: new URL(lower + url.search, request.url).toString() } });
+  }
+
+  // Ecosystem split (never on playsmashlab.com, which has its own pages and routing).
+  if (!SMASHLAB_HOST.test(url.hostname)) {
+    const flags = readFlags(); // read per request, so a test (or a redeploy) can change them
+    const p = url.pathname.replace(/\.html$/, '');
+    if (p === '/learn') {
+      if (flags.smartplayaiLive) return new Response(null, { status: 301, headers: { ...robots, Location: SMARTPLAYAI_LEARN } });
+      return pass();
+    }
   }
 
   // playsmashlab.com shares this deployment and has its own pages at these paths.
   // (Static files are served before vercel.json rewrites, so this has to happen here.)
   if (url.pathname in SMASHLAB_PAGES) {
     if (SMASHLAB_HOST.test(url.hostname)) {
-      return new Response(null, { headers: { 'x-middleware-rewrite': new URL(SMASHLAB_PAGES[url.pathname], request.url).toString() } });
+      return new Response(null, { headers: { ...robots, 'x-middleware-rewrite': new URL(SMASHLAB_PAGES[url.pathname], request.url).toString() } });
     }
-    return;
+    return pass();
   }
   const noStore = { 'Cache-Control': 'no-store' };
 
   if (url.pathname.startsWith('/private-media')) {
-    return new Response('Not found', { status: 404, headers: noStore });
+    return new Response('Not found', { status: 404, headers: { ...noStore, ...robots } });
   }
 
-  const ok = await validCookie(request.headers.get('cookie'), process.env.MEDIA_COOKIE_SECRET);
-  if (ok) return; // continue to the rewrite that serves the private section
+  if (url.pathname === '/media/private' || url.pathname.startsWith('/media/private/')) {
+    const ok = await validCookie(request.headers.get('cookie'), process.env.MEDIA_COOKIE_SECRET);
+    if (ok) return pass(); // continue to the rewrite that serves the private section
 
-  return new Response(null, {
-    status: 302,
-    headers: { ...noStore, Location: new URL('/media/access', request.url).toString() },
-  });
+    return new Response(null, {
+      status: 302,
+      headers: { ...noStore, ...robots, Location: new URL('/media/access', request.url).toString() },
+    });
+  }
+
+  return pass();
 }

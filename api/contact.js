@@ -1,6 +1,9 @@
 // POST /api/contact: the one request form (beta access, custom builds, classes, investors, other).
 // Saves to Supabase (SmartPlay Academy project, table site_requests) with the server key; the owner reads
 // them in the Build Engine owner view. Guards: honeypot field, size limits, 5 requests per IP per hour.
+// Every saved request is also emailed to tim@smartplayapps.com, one email per submission, through the shared
+// site contact sender (build.smartplayapps.com/api/site-contact, which holds the Postmark sender; server-to-server
+// with SITE_CONTACT_SECRET). Best effort: a failed email is logged, never shown; the request is already saved.
 const crypto = require('crypto');
 const { takeSlot } = require('../lib/rate-slot.js');
 
@@ -36,7 +39,40 @@ function send(res, status, message) {
 
 const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
-module.exports = async function contact(req, res) {
+// The path of the page the form was sent from (Referer), or null. Path only: never the query or another site.
+function refererPath(req) {
+  try {
+    const u = new URL(String(req.headers.referer || req.headers.referrer || ''));
+    return u.pathname.slice(0, 200) || null;
+  } catch {
+    return null;
+  }
+}
+
+const CONTACT_URL = process.env.SITE_CONTACT_URL || 'https://build.smartplayapps.com/api/site-contact';
+
+/** Email one submission to the site's inbox. Never throws: a failure is logged and the form still succeeds. */
+async function emailContact(m) {
+  const secret = process.env.SITE_CONTACT_SECRET;
+  if (!secret) {
+    console.error('[contact] server_config_missing: SITE_CONTACT_SECRET');
+    return false;
+  }
+  try {
+    const r = await fetch(CONTACT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-site-contact-secret': secret },
+      body: JSON.stringify(m),
+    });
+    if (!r.ok) console.error('[contact] email', r.status);
+    return r.ok;
+  } catch (e) {
+    console.error('[contact] email', e && e.message);
+    return false;
+  }
+}
+
+async function contact(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -80,18 +116,15 @@ module.exports = async function contact(req, res) {
       body: JSON.stringify({ topic, product, name, email, message: message || null, ip_hash: ipHash }),
     });
     if (!ins.ok) throw new Error(`insert ${ins.status}`);
-    // Email Tim (dormant until POSTMARK_SERVER_TOKEN is set). Never fails the request: it's already saved.
-    if (process.env.POSTMARK_SERVER_TOKEN) {
-      const subject = `smartplayapps.com: ${topic}${product ? `: ${product}` : ''} from ${name}`;
-      await fetch('https://api.postmarkapp.com/email', {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Postmark-Server-Token': process.env.POSTMARK_SERVER_TOKEN },
-        body: JSON.stringify({ From: 'SmartPlay AI <no-reply@smartplayapps.com>', To: process.env.OWNER_EMAIL || 'tim@smartplayapps.com', ReplyTo: email, Subject: subject.slice(0, 200), TextBody: `${name} <${email}>\nTopic: ${topic}${product ? `\nProduct: ${product}` : ''}\n\n${message || '(no message)'}\n\nAll requests: https://build.smartplayapps.com/owner`, MessageStream: 'outbound' }),
-      }).catch((e) => console.error('[contact] notify', e && e.message));
-    }
+    const about = [`Topic: ${topic}`, product && `Product: ${product}`].filter(Boolean).join('\n');
+    await emailContact({ site: 'smartplayapps', name, contact: email, message: `${about}\n\n${message || '(no message)'}`, page: `https://www.smartplayapps.com${refererPath(req) || '/contact'}`, visitor: ipHash });
     return send(res, 200, product ? `Thanks. Your ${product} beta request is in; we will reply by email.` : 'Thanks. We will reply by email.');
   } catch (e) {
     console.error('[contact]', e && e.message);
     return send(res, 503, 'That did not send. Please try again in a minute.');
   }
-};
+}
+
+module.exports = contact;
+module.exports.refererPath = refererPath;
+module.exports.emailContact = emailContact;
