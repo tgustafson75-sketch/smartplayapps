@@ -1,8 +1,9 @@
 // POST /api/contact: the one request form (beta access, custom builds, classes, investors, other).
 // Saves to Supabase (SmartPlay Academy project, table site_requests) with the server key; the owner reads
 // them in the Build Engine owner view. Guards: honeypot field, size limits, 5 requests per IP per hour.
-// Every saved request is also copied into public.site_leads (source 'form', site 'smartplayapps'), the lead
-// table shared with smartplayai.com. That copy is best effort: a site_leads failure is logged, never shown.
+// Every saved request is also emailed to tim@smartplayapps.com, one email per submission, through the shared
+// site contact sender (build.smartplayapps.com/api/site-contact, which holds the Postmark sender; server-to-server
+// with SITE_CONTACT_SECRET). Best effort: a failed email is logged, never shown; the request is already saved.
 const crypto = require('crypto');
 const { takeSlot } = require('../lib/rate-slot.js');
 
@@ -48,18 +49,25 @@ function refererPath(req) {
   }
 }
 
-/** Copy a saved request into public.site_leads. Never throws: a failure is logged and the form still succeeds. */
-async function saveLead(url, headers, lead) {
+const CONTACT_URL = process.env.SITE_CONTACT_URL || 'https://build.smartplayapps.com/api/site-contact';
+
+/** Email one submission to the site's inbox. Never throws: a failure is logged and the form still succeeds. */
+async function emailContact(m) {
+  const secret = process.env.SITE_CONTACT_SECRET;
+  if (!secret) {
+    console.error('[contact] server_config_missing: SITE_CONTACT_SECRET');
+    return false;
+  }
   try {
-    const r = await fetch(`${url}/rest/v1/site_leads`, {
+    const r = await fetch(CONTACT_URL, {
       method: 'POST',
-      headers: { ...headers, Prefer: 'return=minimal' },
-      body: JSON.stringify(lead),
+      headers: { 'Content-Type': 'application/json', 'x-site-contact-secret': secret },
+      body: JSON.stringify(m),
     });
-    if (!r.ok) console.error('[contact] site_leads insert', r.status);
+    if (!r.ok) console.error('[contact] email', r.status);
     return r.ok;
   } catch (e) {
-    console.error('[contact] site_leads insert', e && e.message);
+    console.error('[contact] email', e && e.message);
     return false;
   }
 }
@@ -108,16 +116,8 @@ async function contact(req, res) {
       body: JSON.stringify({ topic, product, name, email, message: message || null, ip_hash: ipHash }),
     });
     if (!ins.ok) throw new Error(`insert ${ins.status}`);
-    await saveLead(url, headers, { source: 'form', site: 'smartplayapps', name, email, message: message || null, page: refererPath(req), ip_hash: ipHash });
-    // Email Tim (dormant until POSTMARK_SERVER_TOKEN is set). Never fails the request: it's already saved.
-    if (process.env.POSTMARK_SERVER_TOKEN) {
-      const subject = `smartplayapps.com: ${topic}${product ? `: ${product}` : ''} from ${name}`;
-      await fetch('https://api.postmarkapp.com/email', {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Postmark-Server-Token': process.env.POSTMARK_SERVER_TOKEN },
-        body: JSON.stringify({ From: 'SmartPlay AI <no-reply@smartplayapps.com>', To: process.env.OWNER_EMAIL || 'tim@smartplayapps.com', ReplyTo: email, Subject: subject.slice(0, 200), TextBody: `${name} <${email}>\nTopic: ${topic}${product ? `\nProduct: ${product}` : ''}\n\n${message || '(no message)'}\n\nAll requests: https://build.smartplayapps.com/owner`, MessageStream: 'outbound' }),
-      }).catch((e) => console.error('[contact] notify', e && e.message));
-    }
+    const about = [`Topic: ${topic}`, product && `Product: ${product}`].filter(Boolean).join('\n');
+    await emailContact({ site: 'smartplayapps', name, contact: email, message: `${about}\n\n${message || '(no message)'}`, page: `https://www.smartplayapps.com${refererPath(req) || '/contact'}`, visitor: ipHash });
     return send(res, 200, product ? `Thanks. Your ${product} beta request is in; we will reply by email.` : 'Thanks. We will reply by email.');
   } catch (e) {
     console.error('[contact]', e && e.message);
@@ -127,4 +127,4 @@ async function contact(req, res) {
 
 module.exports = contact;
 module.exports.refererPath = refererPath;
-module.exports.saveLead = saveLead;
+module.exports.emailContact = emailContact;

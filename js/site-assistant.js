@@ -18,12 +18,12 @@
   var MAX = 600;
   var cfg = null;
   var history = [];
-  var intake = {};
   var panel, log, input, sendBtn, face, rig = null, busy = false, lastFocus = null;
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     for (var k in attrs || {}) {
+      if (attrs[k] == null) continue;
       if (k === "text") n.textContent = attrs[k];
       else if (k === "class") n.className = attrs[k];
       else n.setAttribute(k, attrs[k]);
@@ -144,20 +144,17 @@
     form.onsubmit = function (e) { e.preventDefault(); send(); };
     sendBtn.onclick = function (e) { e.preventDefault(); send(); };
     var chips = el("div", { class: "aiva-chips" });
-    if (SITE === "smartplayapps") {
-      var start = el("button", { class: "aiva-btn aiva-alt", type: "button", text: "Start a build" });
-      start.onclick = intakeForm;
-      chips.appendChild(start);
-    } else {
-      chips.appendChild(el("a", { class: "aiva-btn aiva-alt", href: (cfg && cfg.booking) || "https://www.smartplayapps.com/book", text: "Want it built for you?", style: "display:inline-flex;align-items:center;text-decoration:none" }));
-    }
+    var leave = el("button", { class: "aiva-btn aiva-alt", type: "button", text: "Leave your details" });
+    leave.onclick = detailsForm;
+    chips.appendChild(leave);
+    chips.appendChild(el("a", { class: "aiva-btn aiva-alt", href: (cfg && cfg.booking) || "https://www.smartplayapps.com/book", text: SITE === "smartplayapps" ? "Book a free call" : "Want it built for you?", style: "display:inline-flex;align-items:center;text-decoration:none" }));
     if (SITE === "smartplayapps" && BUILD_YOURSELF)
       chips.appendChild(el("a", { class: "aiva-btn aiva-alt", href: BUILD_YOURSELF, text: "Build it yourself", style: "display:inline-flex;align-items:center;text-decoration:none" }));
     panel = el("div", { class: "aiva-panel", role: "dialog", "aria-modal": "false", "aria-labelledby": "aiva-title", hidden: "" }, [head, log, chips, form]);
     panel.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
     document.body.appendChild(panel);
     say(SITE === "smartplayapps"
-      ? "Hi, I'm Aiva, SmartPlay's AI assistant. Ask me about our services, apps, Defender Pro or the veterans program, or tap Start a build."
+      ? "Hi, I'm Aiva, SmartPlay's AI assistant. Ask me about our services, apps, Defender Pro or the veterans program, or leave your details and we'll reach out."
       : "Hi, I'm Aiva, SmartPlay's AI assistant. Ask me about the creators, the five steps, Learn or the veterans program.", [], true);
   }
   function show() {
@@ -180,9 +177,15 @@
     return b;
   }
   // Reveal the answer at reading pace; Aiva's rig is "talking" while it does.
-  function say(text, sources, instant) {
+  function say(text, sources, instant, next) {
     var b = bubble("aiva-ai", "");
     var done = function () {
+      (next || []).forEach(function (n) {
+        if (!n || !n.url) return;
+        var a = el("a", { class: "aiva-btn", href: n.url, text: n.label, style: "display:inline-flex;align-items:center;text-decoration:none;margin:8px 8px 0 0" });
+        if (/^https?:/.test(n.url) && n.url.indexOf(location.host) < 0) { a.target = "_blank"; a.rel = "noopener"; }
+        b.appendChild(a);
+      });
       (sources || []).forEach(function (s) {
         if (!s || !s.url) return;
         var a = el("a", { class: "aiva-src", href: s.url, text: "Source: " + (s.title || s.url) });
@@ -217,42 +220,35 @@
     history.push({ role: "user", content: q });
     busy = true;
     sendBtn.disabled = true;
-    post("/api/site-assistant", { site: SITE, messages: history, intake: intake, page: location.pathname })
+    post("/api/site-assistant", { site: SITE, messages: history, page: location.pathname })
       .then(function (d) {
         var text = d.reply || d.error || "Something went wrong. Please call (951) 230-8286.";
         history.push({ role: "assistant", content: text });
-        say(text, d.sources || []);
+        say(text, d.sources || [], false, d.next || []);
       })
       .catch(function () { say("I can't reach our server right now. Please call (951) 230-8286.", []); })
       .then(function () { busy = false; sendBtn.disabled = false; });
   }
 
-  // ---------- Build desk: four drop-downs, then the booking link ----------
-  var LABELS = { business_type: "Your business", need: "What you need", timeline: "Timeline", budget: "Budget range" };
-  function intakeForm() {
-    var opts = (cfg && cfg.intake) || {};
-    var b = bubble("aiva-ai", "Four quick questions, then I'll hand you the booking link.");
+  // ---------- Leave your details: one email to this site's inbox (nothing stored) ----------
+  function detailsForm() {
+    var b = bubble("aiva-ai", "Leave your details and a person from our team will reach out.");
     var f = el("form", { class: "aiva-form" });
-    Object.keys(LABELS).forEach(function (k) {
-      var id = "aiva-" + k;
-      var sel = el("select", { id: id, name: k, required: "" }, [el("option", { value: "", text: "Choose one" })]);
-      (opts[k] || []).forEach(function (o) { sel.appendChild(el("option", { value: o, text: o })); });
-      f.appendChild(el("label", { for: id, text: LABELS[k] }));
-      f.appendChild(sel);
+    var fields = [["name", "Your name", "text", "120"], ["contact", "Email or phone", "text", "200"], ["message", "What can we help with?", "text", "1000"]];
+    fields.forEach(function (x) {
+      var id = "aiva-d-" + x[0];
+      f.appendChild(el("label", { for: id, text: x[1] }));
+      f.appendChild(el("input", { id: id, class: "aiva-in", name: x[0], type: x[2], maxlength: x[3], required: x[0] === "contact" ? "" : null }));
     });
-    var contact = el("input", { class: "aiva-in", type: "text", name: "contact", maxlength: "200", placeholder: "Email or phone (optional)", "aria-label": "Email or phone (optional)" });
-    f.appendChild(contact);
-    f.appendChild(el("button", { class: "aiva-btn", type: "submit", text: "Continue to booking" }));
+    // Honeypot: hidden from people and screen readers; bots fill it.
+    var hp = el("input", { name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true", style: "position:absolute;left:-9999px;width:1px;height:1px" });
+    f.appendChild(hp);
+    f.appendChild(el("button", { class: "aiva-btn", type: "submit", text: "Send" }));
     f.onsubmit = function (e) {
       e.preventDefault();
-      intake = {};
-      Object.keys(LABELS).forEach(function (k) { intake[k] = f.elements[k].value; });
-      if (Object.keys(LABELS).some(function (k) { return !intake[k]; })) return;
-      post("/api/site-assistant/lead", { site: SITE, intake: intake, contact: contact.value, page: location.pathname }).then(function () {
-        var link = el("a", { class: "aiva-btn", href: (cfg && cfg.booking) || "https://www.smartplayapps.com/book", text: "Book your free call", style: "display:inline-flex;align-items:center;text-decoration:none;margin-top:8px" });
-        var done = bubble("aiva-ai", "Thank you. Every build is priced per project and confirmed on that free call.");
-        done.appendChild(document.createElement("br"));
-        done.appendChild(link);
+      var body = { site: SITE, name: f.elements.name.value, contact: f.elements.contact.value, message: f.elements.message.value, website: hp.value, page: location.href };
+      post("/api/site-assistant/contact", body).then(function (d) {
+        bubble("aiva-ai", (d && d.message) || "That did not send. Please call (951) 230-8286.");
       });
       f.remove();
     };

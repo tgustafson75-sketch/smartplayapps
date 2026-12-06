@@ -4,14 +4,13 @@
 // 3. A page address typed or autocorrected with capitals (/Veterans) goes to its lowercase page (/veterans).
 // 4. SmartPlay AI ecosystem split flags (Vercel env, only the exact string "true" is on; missing = off):
 //    SMARTPLAYAI_LIVE=true  -> /learn 301s to https://smartplayai.com/learn (false: /learn serves as today).
-//    CASE_STUDY_PUBLIC=true -> /command-center serves (false: the 404 page, status 404).
 // 5. Any *.vercel.app host gets X-Robots-Tag: noindex on what this middleware answers (vercel.json sets the
 //    same header for every other path on those hosts).
 // The cookie check here mirrors lib/media-auth.js (HMAC-SHA256 over "media-access:<exp>").
 
 export const config = {
   // '/:page(...)' = any path with a capital letter and no dot (pages only; files like the .pdf deck keep their case)
-  matcher: ['/:page([^.]*[A-Z][^.]*)', '/', '/investors', '/contact', '/robots.txt', '/sitemap.xml', '/private-media/:path*', '/media/private', '/media/private/:path*', '/learn', '/learn.html', '/command-center', '/command-center.html'],
+  matcher: ['/:page([^.]*[A-Z][^.]*)', '/', '/investors', '/contact', '/robots.txt', '/sitemap.xml', '/private-media/:path*', '/media/private', '/media/private/:path*', '/learn', '/learn.html'],
 };
 
 export const SMARTPLAYAI_LEARN = 'https://smartplayai.com/learn';
@@ -21,7 +20,7 @@ export const NOINDEX = 'noindex, nofollow';
 export const flagOn = (v) => String(v == null ? '' : v).trim().toLowerCase() === 'true';
 
 export function readFlags(env = (typeof process !== 'undefined' && process.env) || {}) {
-  return { smartplayaiLive: flagOn(env.SMARTPLAYAI_LIVE), caseStudyPublic: flagOn(env.CASE_STUDY_PUBLIC) };
+  return { smartplayaiLive: flagOn(env.SMARTPLAYAI_LIVE) };
 }
 
 /** True for preview and project hosts (*.vercel.app), which must never be indexed. */
@@ -83,19 +82,6 @@ async function validCookie(header, secret) {
   return diff === 0;
 }
 
-// The site's 404 page with a 404 status. Falls back to plain text if the page can't be fetched.
-async function notFound(request, extra) {
-  const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...extra };
-  try {
-    const r = await fetch(new URL('/404', request.url).toString());
-    // /404 is 404.html; Vercel may answer it with 200 or 404, either way it's the page.
-    if (r.ok || r.status === 404) {
-      const page = await r.text();
-      if (/<html[\s>]/i.test(page)) return new Response(page, { status: 404, headers });
-    }
-  } catch (e) { /* fall through */ }
-  return new Response('Not found', { status: 404, headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' } });
-}
 
 export default async function middleware(request) {
   const url = new URL(request.url);
@@ -115,10 +101,6 @@ export default async function middleware(request) {
     if (p === '/learn') {
       if (flags.smartplayaiLive) return new Response(null, { status: 301, headers: { ...robots, Location: SMARTPLAYAI_LEARN } });
       return pass();
-    }
-    if (p === '/command-center') {
-      if (!flags.caseStudyPublic) return notFound(request, robots);
-      return new Response(null, { headers: { 'x-middleware-next': '1', 'X-Robots-Tag': NOINDEX } });
     }
   }
 

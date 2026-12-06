@@ -3,8 +3,6 @@
 //   smartplayaiLive  -> every <template data-spai-live> renders (in place, or at the top of <body> when it
 //                       has data-spai-top), every [data-spai-hide-when-live] element is removed, and every
 //                       [data-spai-href="/path"] link points to that path on smartplayai.com.
-//   caseStudyPublic  -> every <template data-case-study> renders.
-//   textIntake       -> every <template data-text-intake> renders.
 // Flags off (or /api/flags unreachable) = the page exactly as served: nothing here runs.
 (function () {
   var SPAI = 'https://smartplayai.com';
@@ -30,8 +28,6 @@
       });
       document.documentElement.setAttribute('data-spai-live', '');
     }
-    if (f.caseStudyPublic === true) reveal('template[data-case-study]');
-    if (f.textIntake === true) reveal('template[data-text-intake]');
   }
 
   window.__spaiApplyFlags = apply; // used by the page tests; harmless otherwise

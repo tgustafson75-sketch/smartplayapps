@@ -6,8 +6,6 @@ const on = (v) => String(v == null ? '' : v).trim().toLowerCase() === 'true';
 function readFlags(env = process.env) {
   return {
     smartplayaiLive: on(env.SMARTPLAYAI_LIVE),
-    caseStudyPublic: on(env.CASE_STUDY_PUBLIC),
-    textIntake: on(env.TEXT_INTAKE_ENABLED),
   };
 }
 

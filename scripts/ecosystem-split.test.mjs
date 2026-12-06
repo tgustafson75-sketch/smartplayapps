@@ -6,13 +6,13 @@
 //   - /js/flags.js and the site assistant script
 //   - ™ on the first visible mention of each brand, on every brand in alt text, on every logo wordmark
 //   - smartplayai.com only inside <template> (so nothing links there while the flag is off)
-//   - links to /command-center only inside <template data-case-study>
+//   - no case study page and no link to /command-center (parked on parked/command-center-case-study)
 //   - no platform prices (the only price is Defender Pro's $4.99), no AI vendor names, no "best"
-// And middleware.js flag logic: /learn redirect, /command-center 404/200, *.vercel.app noindex.
+// And middleware.js flag logic: /learn redirect, *.vercel.app noindex.
 // Run: node --test scripts/ecosystem-split.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -85,7 +85,7 @@ const VENDOR_EXEMPT = new Set(['command-center-privacy.html']);
 
 test('finds the pages (a moved folder cannot turn this green by checking nothing)', () => {
   assert.ok(PAGES.length >= 30, `only ${PAGES.length} pages`);
-  for (const must of ['index.html', 'store.html', 'company.html', 'veterans.html', 'contact.html', 'card.html', 'command-center.html', 'privacy.html', '404.html'])
+  for (const must of ['index.html', 'store.html', 'company.html', 'veterans.html', 'contact.html', 'card.html', 'privacy.html', '404.html'])
     assert.ok(PAGES.some((p) => p.name === must), must);
 });
 
@@ -107,8 +107,8 @@ test('contact block in every footer, and on /contact', () => {
     assert.match(h, /href="\/book"[^>]*>Book a free call</, where + ': book');
     assert.match(h, /href="https:\/\/m\.me\/smartplayapps"[^>]*>Messenger</, where + ': Messenger');
     assert.ok(visibleText(h).includes('Your first consult is free.'), where + ': first consult free');
-    assert.match(h, /<template data-text-intake>[\s\S]*?Text us[\s\S]*?<\/template>/, where + ': Text us stays behind TEXT_INTAKE_ENABLED');
-    assert.ok(!/Text us/.test(visibleText(h)), where + ': Text us visible while the flag is off');
+    assert.match(h, /href="sms:\+19512308286[^"]*"[^>]*>Text us</, where + ': Text us (plain sms link)');
+    assert.ok(!/data-text-intake/.test(h), where + ': no text-intake template');
   };
   for (const { name, html } of PAGES) block(footerOf(html), name);
   const contact = PAGES.find((p) => p.name === 'contact.html').html;
@@ -145,21 +145,15 @@ test('smartplayai.com appears only inside <template> elements', () => {
 
 test('every flag-gated template is one js/flags.js knows', () => {
   for (const { name, html } of PAGES) {
-    for (const m of html.matchAll(/<template\b([^>]*)>/g)) assert.match(m[1], /data-(spai-live|case-study|text-intake)\b/, `${name}: unknown template ${m[0]}`);
+    for (const m of html.matchAll(/<template\b([^>]*)>/g)) assert.match(m[1], /data-spai-live\b/, `${name}: unknown template ${m[0]}`);
   }
   const js = readFileSync(join(ROOT, 'js/flags.js'), 'utf8');
-  for (const sel of ['template[data-spai-live]', 'template[data-case-study]', 'template[data-text-intake]', '[data-spai-hide-when-live]', 'data-spai-top', 'a[data-spai-href]']) assert.ok(js.includes(sel), sel);
+  for (const sel of ['template[data-spai-live]', '[data-spai-hide-when-live]', 'data-spai-top', 'a[data-spai-href]']) assert.ok(js.includes(sel), sel);
 });
 
-test('/command-center is linked only from <template data-case-study>', () => {
-  for (const { name, html } of PAGES) {
-    const outside = html.replace(/<template data-case-study>[\s\S]*?<\/template>/g, ' ');
-    assert.ok(!/href="\/command-center(\.html)?["?#]/.test(outside), `${name}: /command-center linked outside the case-study template`);
-  }
-  const cc = PAGES.find((p) => p.name === 'command-center.html').html;
-  assert.match(cc, /<meta name="robots" content="noindex, nofollow">/);
-  for (const label of ['Ready to use', 'Built, being tested', 'Built, waiting on you']) assert.ok(visibleText(cc).includes(label), label);
-  assert.match(cc, /href="\/book"/, 'case study CTA: free call');
+test('no case study in this build: no /command-center page or link', () => {
+  assert.ok(!existsSync(join(ROOT, 'command-center.html')), 'command-center.html is parked, not shipped');
+  for (const { name, html } of PAGES) assert.ok(!/href="\/command-center(\.html)?["?#]/.test(html) && !/data-case-study/.test(html), `${name}: case study link`);
   const sitemap = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
   assert.ok(!/command-center</.test(sitemap) && !/\/404</.test(sitemap), 'sitemap lists /command-center or /404');
 });
@@ -281,7 +275,7 @@ const require = createRequire(import.meta.url);
 const flagsApi = require('../api/flags.js');
 
 async function withEnv(env, fn) {
-  const keys = ['SMARTPLAYAI_LIVE', 'CASE_STUDY_PUBLIC', 'TEXT_INTAKE_ENABLED'];
+  const keys = ['SMARTPLAYAI_LIVE'];
   const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   for (const k of keys) delete process.env[k];
   Object.assign(process.env, env);
@@ -295,11 +289,11 @@ async function withEnv(env, fn) {
 const mw = (u) => middleware(new Request(u));
 
 test('flags: only the exact string "true" is on; missing is off', () => {
-  assert.deepEqual(readFlags({}), { smartplayaiLive: false, caseStudyPublic: false });
-  assert.deepEqual(readFlags({ SMARTPLAYAI_LIVE: 'false', CASE_STUDY_PUBLIC: '1' }), { smartplayaiLive: false, caseStudyPublic: false });
-  assert.deepEqual(readFlags({ SMARTPLAYAI_LIVE: ' TRUE ', CASE_STUDY_PUBLIC: 'true' }), { smartplayaiLive: true, caseStudyPublic: true });
-  assert.deepEqual(flagsApi.readFlags({}), { smartplayaiLive: false, caseStudyPublic: false, textIntake: false });
-  assert.deepEqual(flagsApi.readFlags({ SMARTPLAYAI_LIVE: 'true', CASE_STUDY_PUBLIC: 'true', TEXT_INTAKE_ENABLED: 'true' }), { smartplayaiLive: true, caseStudyPublic: true, textIntake: true });
+  assert.deepEqual(readFlags({}), { smartplayaiLive: false });
+  assert.deepEqual(readFlags({ SMARTPLAYAI_LIVE: '1' }), { smartplayaiLive: false });
+  assert.deepEqual(readFlags({ SMARTPLAYAI_LIVE: ' TRUE ' }), { smartplayaiLive: true });
+  assert.deepEqual(flagsApi.readFlags({}), { smartplayaiLive: false });
+  assert.deepEqual(flagsApi.readFlags({ SMARTPLAYAI_LIVE: 'true', CASE_STUDY_PUBLIC: 'true', TEXT_INTAKE_ENABLED: 'true' }), { smartplayaiLive: true });
 });
 
 test('/api/flags answers JSON with no-store', async () => {
@@ -310,33 +304,20 @@ test('/api/flags answers JSON with no-store', async () => {
     });
     assert.equal(out.status, 200);
     assert.equal(out.h['cache-control'], 'no-store');
-    assert.deepEqual(out.body, { smartplayaiLive: true, caseStudyPublic: false, textIntake: false });
+    assert.deepEqual(out.body, { smartplayaiLive: true });
   });
 });
 
-test('flag off: /learn serves as today, /command-center is the 404 page', async () => {
-  await withEnv({}, async () => {
-    assert.equal(await mw('https://www.smartplayapps.com/learn'), undefined);
-    const cc = await mw('https://www.smartplayapps.com/command-center');
-    assert.equal(cc.status, 404);
-    assert.match(await cc.text(), /Page not found/);
-    assert.equal((await mw('https://www.smartplayapps.com/command-center.html')).status, 404);
-  });
-  await withEnv({ SMARTPLAYAI_LIVE: 'false', CASE_STUDY_PUBLIC: 'false' }, async () => {
-    assert.equal(await mw('https://www.smartplayapps.com/learn'), undefined);
-    assert.equal((await mw('https://www.smartplayapps.com/command-center')).status, 404);
-  });
+test('flag off: /learn serves as today', async () => {
+  await withEnv({}, async () => assert.equal(await mw('https://www.smartplayapps.com/learn'), undefined));
+  await withEnv({ SMARTPLAYAI_LIVE: 'false' }, async () => assert.equal(await mw('https://www.smartplayapps.com/learn'), undefined));
 });
 
-test('flag on: /learn 301s to smartplayai.com/learn, /command-center serves with noindex', async () => {
-  await withEnv({ SMARTPLAYAI_LIVE: 'true', CASE_STUDY_PUBLIC: 'true' }, async () => {
+test('flag on: /learn 301s to smartplayai.com/learn', async () => {
+  await withEnv({ SMARTPLAYAI_LIVE: 'true' }, async () => {
     const r = await mw('https://www.smartplayapps.com/learn');
     assert.equal(r.status, 301);
     assert.equal(r.headers.get('location'), 'https://smartplayai.com/learn');
-    const cc = await mw('https://www.smartplayapps.com/command-center');
-    assert.equal(cc.status, 200);
-    assert.equal(cc.headers.get('x-middleware-next'), '1');
-    assert.equal(cc.headers.get('x-robots-tag'), 'noindex, nofollow');
   });
 });
 
@@ -351,7 +332,7 @@ test('*.vercel.app hosts get noindex; production hosts do not', async () => {
   assert.ok(!isVercelAppHost('www.smartplayapps.com'));
   assert.ok(!isVercelAppHost('vercel.app.example.com'));
   await withEnv({}, async () => {
-    for (const p of ['/', '/learn', '/investors', '/command-center']) {
+    for (const p of ['/', '/learn', '/investors']) {
       const r = await mw('https://smartplayapps-web-abc.vercel.app' + p);
       assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow', p);
     }
@@ -370,9 +351,9 @@ test('*.vercel.app hosts get noindex; production hosts do not', async () => {
   assert.ok(!new RegExp('^' + rule.has[0].value + '$').test('www.smartplayapps.com'));
 });
 
-test('middleware matcher routes /learn and /command-center', async () => {
+test('middleware matcher routes /learn', async () => {
   const { config } = await import('../middleware.js');
-  for (const p of ['/learn', '/command-center', '/command-center.html']) assert.ok(config.matcher.includes(p), p);
+  for (const p of ['/learn', '/learn.html']) assert.ok(config.matcher.includes(p), p);
 });
 
 test('the private media page (rendered by api/media-private.js) carries the same footer line and contact block', () => {
