@@ -1,4 +1,6 @@
 /* Aiva site assistant widget — one shared file for smartplayai.com and smartplayapps.com (2026-12-06).
+ * Chat, config and contact always go to this page's own server (/api/site-assistant*): on smartplayapps.com that
+ * server forwards to smartplayai.com with a shared secret, so the model key lives only on smartplayai.
  * Source of truth: smartplay-build-engine public/site-assistant/widget.js. smartplayapps keeps a byte-identical
  * copy at js/site-assistant.js (scripts/site-assistant-sync.mjs --check fails on drift).
  * Shows nothing unless the server says the chat is on (ASSISTANT_ENABLED + key). Text only: no uploads, no audio.
@@ -11,9 +13,9 @@
   if (!me || window.__aivaWidget) return;
   window.__aivaWidget = true;
   var SITE = me.getAttribute("data-site") === "smartplayai" ? "smartplayai" : "smartplayapps";
-  // One endpoint serves both sites. smartplayapps.com has no API of its own for this, so it calls the
-  // platform's host (never redirected, see lib/site/flags.ts); smartplayai.com calls itself.
-  var API = (me.getAttribute("data-api") || (SITE === "smartplayapps" ? "https://smartplayai.vercel.app" : "")).replace(/\/$/, "");
+  var API = (me.getAttribute("data-api") || "").replace(/\/$/, "");
+  // Aiva's picture and face rig are served by smartplayai.com.
+  var ASSETS = (me.getAttribute("data-assets") || (SITE === "smartplayapps" ? "https://smartplayai.com" : "")).replace(/\/$/, "");
   var BUILD_YOURSELF = me.getAttribute("data-build-yourself") || "";
   var MAX = 600;
   var cfg = null;
@@ -59,21 +61,21 @@
   // ---------- Aiva's face: today's still image, or her Rive rig when aiva_rive_enabled ----------
   function buildFace() {
     face = el("div", { class: "aiva-face", "aria-hidden": "true" });
-    var img = el("img", { src: API + "/aiva/frame-1-192.webp", alt: "" });
+    var img = el("img", { src: ASSETS + "/aiva/frame-1-192.webp", alt: "" });
     face.appendChild(img);
     if (cfg && cfg.rive) loadRig(img);
     return face;
   }
   function loadRig(img) {
     var s = document.createElement("script");
-    s.src = API + "/rive/rive.js";
+    s.src = ASSETS + "/rive/rive.js";
     s.onload = function () {
       try {
         var R = window.rive;
-        R.RuntimeLoader.setWasmUrl(API + "/rive/rive.wasm");
+        R.RuntimeLoader.setWasmUrl(ASSETS + "/rive/rive.wasm");
         var c = el("canvas", { width: "192", height: "192" });
         var r = new R.Rive({
-          src: API + "/aiva/aiva.riv", canvas: c, stateMachines: "Face", autoplay: true, autoBind: true, enableRiveAssetCDN: false,
+          src: ASSETS + "/aiva/aiva.riv", canvas: c, stateMachines: "Face", autoplay: true, autoBind: true, enableRiveAssetCDN: false,
           layout: new R.Layout({ fit: R.Fit.Cover, alignment: R.Alignment.TopCenter }),
           onLoad: function () {
             var vm = r.viewModelInstance;
@@ -225,6 +227,7 @@
         var text = d.reply || d.error || "Something went wrong. Please call (951) 230-8286.";
         history.push({ role: "assistant", content: text });
         say(text, d.sources || [], false, d.next || []);
+        if (d.kind === "cap") detailsForm(); // today's or this month's limit is reached: the contact form instead
       })
       .catch(function () { say("I can't reach our server right now. Please call (951) 230-8286.", []); })
       .then(function () { busy = false; sendBtn.disabled = false; });
@@ -256,11 +259,19 @@
   }
 
   // ---------- Start: only when the server says the chat is on ----------
-  fetch(API + "/api/site-assistant/config", { cache: "no-store" })
+  fetch(API + "/api/site-assistant/config?site=" + SITE, { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (c) {
       cfg = c;
-      if (!c || !c.enabled) return; // off or no key: the "Chat with Aiva" buttons never show
+      if (c && c.capped) {
+        // The site's daily or monthly chat limit is reached: no chat button; the contact form takes its place.
+        document.querySelectorAll("[data-aiva-open]").forEach(function (btn) {
+          var a = el("a", { href: SITE === "smartplayai" ? "/contact" : "/contact", class: btn.className, text: "Send us a message", "data-aiva-fallback": "" });
+          btn.parentNode && btn.parentNode.replaceChild(a, btn);
+        });
+        return;
+      }
+      if (!c || !c.enabled) return; // off: the "Chat with Aiva" buttons never show
       // smartplayapps.com: "Build it yourself" appears only when that site's SMARTPLAYAI_LIVE flag is on.
       if (SITE === "smartplayapps" && !BUILD_YOURSELF)
         fetch("/api/flags", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
