@@ -1,0 +1,2 @@
+# Test-only folder (its own package.json + node_modules); never deployed.
+e2e/
