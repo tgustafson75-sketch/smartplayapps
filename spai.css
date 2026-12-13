@@ -21,6 +21,8 @@
 .spai-contact [hidden]{display:none!important}
 .spai-brand{display:inline-flex;align-items:center;gap:.5rem;margin:1rem 0 0;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#D1D5DB}
 .spai-brand svg{flex:none}
+.spai-free{margin:.7rem 0 0;font-size:.85rem;color:#D1D5DB}
+.spai-free a{color:#C7D2FE}
 @media(max-width:600px){.spai-contact-actions{flex-direction:column}.spai-contact-actions a,.spai-contact-actions button{justify-content:center;text-align:center}}
 
 /* Contact sits in the nav for phones, where the masthead's Contact button is hidden (site.css, <=440px). */
@@ -40,6 +42,19 @@
 .spai-band .spai-band-in{max-width:1180px;margin:0 auto;padding:1.6rem clamp(1rem,5vw,2.5rem);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between}
 .spai-band h2{font-family:Sora,Inter,system-ui,sans-serif;font-weight:600;font-size:clamp(1.15rem,2.4vw,1.45rem);margin:0;color:#FAFAFC}
 .spai-band p{margin:.3rem 0 0;color:#D1D5DB}
+.spai-free-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.spai-free-actions .btn{white-space:nowrap}
+/* /free-tools cards */
+.ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin-top:1.4rem}
+.ft-card{display:flex;flex-direction:column;gap:.8rem;padding:1.3rem;border:1px solid #1E2647;border-radius:16px;background:#0D1327}
+.ft-card .ft-head{display:flex;align-items:center;gap:.9rem}
+.ft-card img{width:56px;height:56px;border-radius:12px;flex:none}
+.ft-card h2{margin:0;font-family:Sora,Inter,system-ui,sans-serif;font-weight:600;font-size:1.2rem;color:#FAFAFC}
+.ft-card .ft-free{font-size:.8rem;color:#86EFAC}
+.ft-card p{margin:0;color:#D1D5DB;flex:1}
+.ft-card .btn{align-self:flex-start;white-space:nowrap}
+.ft-card .ft-s{display:none}
+@media(max-width:480px){.ft-card .btn{align-self:stretch;justify-content:center;text-align:center}.ft-card .ft-l{display:none}.ft-card .ft-s{display:inline}}
 
 /* ── small nav for pages without a masthead (card, media access) ── */
 .spai-mini-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .9rem;padding:.6rem 1rem;font:500 .8rem/1.4 Inter,system-ui,sans-serif}
@@ -49,5 +64,11 @@
 /* Standard nav (Products · Services · Store · Veterans · Media · Investors · Contact): wraps instead of
    running off-screen on tablets and phones, whatever page stylesheet it sits in. */
 .spai-nav{flex-wrap:wrap}
+/* Long / short nav labels on every page (spai.css-only pages had no rule, so both showed): long from 1024px. */
+.spai-nav .short{display:none}
+@media(max-width:1023px){.spai-nav .long{display:none}.spai-nav .short{display:inline}}
+/* Veteran Resource Finder™ needs more room: its full name from 1280px (it fits from 1200). */
+.spai-nav .vrf-s{display:none}
+@media(max-width:1279px){.spai-nav .vrf-l{display:none}.spai-nav .vrf-s{display:inline}}
 @media(max-width:1023px){.spai-nav{justify-content:flex-end;row-gap:.25rem;column-gap:.85rem!important;white-space:normal;min-width:0}}
 @media(max-width:600px){.spai-nav{font-size:.8rem}}

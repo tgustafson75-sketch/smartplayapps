@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import middleware, { config, lowercaseRedirect } from '../middleware.js';
 
 test('capitalized page addresses redirect (308) to an existing lowercase page, query kept', async () => {
-  for (const [typed, page] of [['/Veterans', '/veterans'], ['/PILOT', '/pilot'], ['/Products', '/products'], ['/Media/Access', '/media/access']]) {
+  for (const [typed, page] of [['/Free-Tools', '/free-tools'], ['/PILOT', '/pilot'], ['/Products', '/products'], ['/Media/Access', '/media/access']]) {
     const res = await middleware(new Request('https://www.smartplayapps.com' + typed + '?from=text'));
     assert.equal(res.status, 308, typed);
     assert.equal(new URL(res.headers.get('location')).pathname + new URL(res.headers.get('location')).search, page + '?from=text');
@@ -16,7 +16,7 @@ test('capitalized page addresses redirect (308) to an existing lowercase page, q
 });
 
 test('lowercase pages and files with capitals are left alone', () => {
-  for (const p of ['/', '/veterans', '/pilot', '/SmartPlay-AI-Investor-Deck.pdf', '/img/Caddie.webp']) assert.equal(lowercaseRedirect(p), null, p);
+  for (const p of ['/', '/free-tools', '/pilot', '/SmartPlay-AI-Investor-Deck.pdf', '/img/Caddie.webp']) assert.equal(lowercaseRedirect(p), null, p);
 });
 
 test('the middleware matcher routes capitalized pages (and only pages) to the middleware', () => {
