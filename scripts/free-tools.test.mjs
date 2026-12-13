@@ -58,6 +58,7 @@ test('/free-tools: three cards with name, one line and a button to the live site
   const apps = ld['@graph'].filter((n) => n['@type'] === 'WebApplication');
   assert.equal(apps.length, 3);
   for (const a of apps) { assert.equal(a.isAccessibleForFree, true, a.name); assert.equal(a.offers.price, '0', a.name); }
+  assert.ok(ld['@graph'].some((n) => n['@type'] === 'Organization' && n['@id'] === 'https://www.smartplayapps.com/#org' && n.name === 'SmartPlay AI LLC'), 'the SmartPlay AI LLC Organization (seo-check)');
   for (const f of ['career-coach-ai', 'veteran-resource-finder', 'college-aid-finder']) assert.ok(existsSync(join(ROOT, 'img/free-tools', f + '.png')), f);
   assert.match(read('sitemap.xml'), /<loc>https:\/\/www\.smartplayapps\.com\/free-tools<\/loc>/);
 });
