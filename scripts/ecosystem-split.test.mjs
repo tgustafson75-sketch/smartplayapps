@@ -85,7 +85,7 @@ const VENDOR_EXEMPT = new Set(['command-center-privacy.html']);
 
 test('finds the pages (a moved folder cannot turn this green by checking nothing)', () => {
   assert.ok(PAGES.length >= 30, `only ${PAGES.length} pages`);
-  for (const must of ['index.html', 'store.html', 'company.html', 'veterans.html', 'contact.html', 'card.html', 'privacy.html', '404.html'])
+  for (const must of ['index.html', 'store.html', 'company.html', 'free-tools.html', 'contact.html', 'card.html', 'privacy.html', '404.html'])
     assert.ok(PAGES.some((p) => p.name === must), must);
 });
 
@@ -124,12 +124,12 @@ test('every page loads flags.js and the site assistant', () => {
   }
 });
 
-test('nav: Products · Services · Store · Veterans · Media · Investors · Contact; Learn and Build hide when live', () => {
+test('nav: Products · Services · Store · Veteran Resource Finder™ · Media · Investors · Contact; Learn and Build hide when live', () => {
   for (const { name, html } of PAGES) {
     const nav = (html.match(/<nav class="[^"]*\bspai-nav\b[^"]*" aria-label="Main">[\s\S]*?<\/nav>/) || [''])[0];
     assert.ok(nav, `${name}: no standard nav`);
     const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    const order = ['/products', '/services', '/store', '/veterans', '/media', '/investors'];
+    const order = ['/products', '/services', '/store', 'https://veterans.smartplayai.com', '/media', '/investors'];
     assert.deepEqual(hrefs.filter((h) => order.includes(h)), order, `${name}: nav order`);
     const contactInNav = hrefs.includes('/contact');
     const contactCta = /<a class="cta" href="\/contact">/.test(html);
@@ -139,8 +139,21 @@ test('nav: Products · Services · Store · Veterans · Media · Investors · Co
   }
 });
 
-test('smartplayai.com appears only inside <template> elements', () => {
-  for (const { name, html } of PAGES) assert.ok(!/smartplayai\.com/i.test(withoutTemplates(html)), `${name}: smartplayai.com outside a template`);
+// Tim, Dec 13 2026: the free tools live on their own smartplayai.com addresses and every page links to them, and the
+// footer's free-tools line, the home band and /free-tools link smartplayai.com itself. Nothing else outside a template.
+const FREE_TOOL_HOSTS = /https:\/\/(careercoach|veterans|collegeaid)\.smartplayai\.com/g;
+const ALLOWED_SPAI = (name, html) => {
+  let h = withoutTemplates(html).replace(FREE_TOOL_HOSTS, '').replace(/<p class="spai-free">[\s\S]*?<\/p>/, '');
+  if (name === 'index.html') h = h.replace(/<section class="spai-band spai-free-band"[\s\S]*?<\/section>/, '');
+  if (name === 'free-tools.html') h = h.replace(/<main>[\s\S]*?<\/main>/, '');
+  return h;
+};
+test('smartplayai.com appears only inside <template> elements (and the free-tools links Tim asked for)', () => {
+  for (const { name, html } of PAGES) {
+    const h = ALLOWED_SPAI(name, html);
+    // JSON-LD on /free-tools names the tools' own addresses (each WebApplication's url), already removed above.
+    assert.ok(!/smartplayai\.com/i.test(h), `${name}: smartplayai.com outside a template`);
+  }
 });
 
 test('every flag-gated template is one js/flags.js knows', () => {
@@ -255,15 +268,11 @@ test('store: Defender Pro offer at $4.99/month', () => {
   assert.ok(t.includes('Free for 2 weeks, then $4.99/month'));
 });
 
-test('company, veterans, card, privacy: flag-gated parts are wired', () => {
+test('company, card, privacy: flag-gated parts are wired', () => {
   const page = (n) => PAGES.find((p) => p.name === n).html;
   const company = page('company.html');
   assert.match(company, /<main[^>]*data-spai-hide-when-live/, 'company: full page hides when live');
   assert.match(company, /<template data-spai-live>[\s\S]*?Part of SmartPlay AI™[\s\S]*?https:\/\/smartplayai\.com\/about[\s\S]*?<\/template>/);
-  const vets = page('veterans.html');
-  const courseLinks = [...vets.matchAll(/<a\b[^>]*data-spai-href="\/learn"[^>]*>/g)];
-  assert.ok(courseLinks.length >= 1, 'veterans: course links switch to smartplayai.com/learn when live');
-  for (const m of courseLinks) assert.ok(!/smartplayai/.test(m[0].replace(/data-spai-href="[^"]*"/, '')), 'veterans: today\'s link stays while off');
   assert.match(page('card.html'), /<template data-spai-live>[\s\S]*?smartplayai\.com[\s\S]*?<\/template>/, 'card: smartplayai.com row');
   const priv = visibleText(page('privacy.html'));
   assert.ok(/Aiva™/.test(priv) && /not sold or shared/i.test(priv), 'privacy: Aiva chat section');

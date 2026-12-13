@@ -22,6 +22,26 @@
   ],
   "redirects": [
     {
+      "source": "/veterans",
+      "destination": "https://veterans.smartplayai.com",
+      "permanent": true
+    },
+    {
+      "source": "/veterans/",
+      "destination": "https://veterans.smartplayai.com",
+      "permanent": true
+    },
+    {
+      "source": "/veterans.html",
+      "destination": "https://veterans.smartplayai.com",
+      "permanent": true
+    },
+    {
+      "source": "/veterans/:path*",
+      "destination": "https://veterans.smartplayai.com",
+      "permanent": true
+    },
+    {
       "source": "/:path((?!img/smashlab/|smashlab|js/selfheal\\.js$|api/|investors$|contact$|robots\\.txt$|sitemap\\.xml$).+)",
       "has": [
         {
